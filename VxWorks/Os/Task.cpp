@@ -101,13 +101,16 @@ void VxWorksTask::resume() {
 }
 
 Os::Task::Status VxWorksTask::_delay(const Fw::TimeInterval& interval) {
-    // Lookup the number of clock ticks for the specified
-    // number of milliseconds. Use the ticks to call the
-    // task delay function call.
+    // Lookup the number of clock ticks for the specified number of usec.
+    // Use the ticks to call the task delay function call.
     Os::Task::Status status = Os::Task::DELAY_ERROR;
 
-    U32 milliseconds = interval.getUSeconds() / 1000 + interval.getSeconds() * 1000;
-    U32 ticks = ((milliseconds * sysClkRateGet() + 999) / 1000);
+    U64 usec = static_cast<U64>(interval.getSeconds()) * 1000000 + interval.getUSeconds();
+    // Round up to whole ticks and add 1 since task delays rely on system clock tick interrupts.
+    // Zero usec delay yields zero ticks
+    U32 ticks = (usec == 0) ?
+        0 :
+        static_cast<U32>((usec * sysClkRateGet() + 999999) / 1000000) + 1;
 
     if (taskDelay(ticks) == OK) {
         status = Os::Task::OP_OK;
