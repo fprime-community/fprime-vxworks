@@ -5,7 +5,7 @@
 #ifndef OS_VXWORKS_MUTEX_HPP
 #define OS_VXWORKS_MUTEX_HPP
 #include <semLib.h>
-#include <Os/Mutex.hpp>
+#include <Os/Interfaces/MutexInterface.hpp>
 
 namespace Os {
 namespace VxWorks {

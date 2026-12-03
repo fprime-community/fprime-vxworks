@@ -5,7 +5,7 @@
 #ifndef OS_VXWORKS_CONDITION_VARIABLE_HPP
 #define OS_VXWORKS_CONDITION_VARIABLE_HPP
 #include <condVarLib.h>
-#include <Os/Condition.hpp>
+#include <Os/Interfaces/ConditionVariableInterface.hpp>
 
 namespace Os {
 namespace VxWorks {

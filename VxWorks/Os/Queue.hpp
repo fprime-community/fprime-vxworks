@@ -5,8 +5,7 @@
 #ifndef OS_VXWORKS_QUEUE_HPP
 #define OS_VXWORKS_QUEUE_HPP
 #include <msgQLib.h>
-#include "Os/Mutex.hpp"
-#include "Os/Queue.hpp"
+#include <Os/Interfaces/QueueInterface.hpp>
 
 namespace Os {
 namespace VxWorks {

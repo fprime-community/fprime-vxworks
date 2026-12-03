@@ -9,7 +9,6 @@
 
 #include "Fw/Types/Assert.hpp"
 #include "Fw/Types/BasicTypes.hpp"
-#include "Os/Task.hpp"
 
 #include "VxWorks/Os/Task.hpp"
 
@@ -30,7 +29,11 @@ static int myRoutineWrapper(Os::TaskInterface::taskRoutine routine,  //!< Routin
 
 void VxWorksTask::onStart() {}
 
-Os::Task::Status VxWorksTask::start(const Arguments& arguments) {
+bool VxWorksTask::isCooperative() {
+    return false;
+}
+
+Os::TaskInterface::Status VxWorksTask::start(const Arguments& arguments) {
     FW_ASSERT(arguments.m_routine != nullptr);
 
     // Get taskName into a non-const variable because that is what
@@ -39,12 +42,12 @@ Os::Task::Status VxWorksTask::start(const Arguments& arguments) {
     auto minimumStringSize = FW_MIN(sizeof(taskName), arguments.m_name.getCapacity());
     memcpy(taskName, arguments.m_name.toChar(), minimumStringSize);
 
-    if (arguments.m_stackSize == Os::Task::TASK_DEFAULT) {
-        return Os::Task::Status::INVALID_STACK;
+    if (arguments.m_stackSize == Os::TaskInterface::TASK_DEFAULT) {
+        return Os::TaskInterface::Status::INVALID_STACK;
     }
 
-    if (arguments.m_priority == Os::Task::TASK_PRIORITY_DEFAULT) {
-        return Os::Task::Status::INVALID_PRIORITY;
+    if (arguments.m_priority == Os::TaskInterface::TASK_PRIORITY_DEFAULT) {
+        return Os::TaskInterface::Status::INVALID_PRIORITY;
     }
 
     this->m_handle.m_task_descriptor = taskCreate(
@@ -53,12 +56,12 @@ Os::Task::Status VxWorksTask::start(const Arguments& arguments) {
         reinterpret_cast<_Vx_usr_arg_t>(arguments.m_routine_argument), 0, 0, 0, 0, 0, 0, 0, 0);
 
     if (this->m_handle.m_task_descriptor == TASK_ID_NULL) {
-        return Os::Task::Status::UNKNOWN_ERROR;
+        return Os::TaskInterface::Status::UNKNOWN_ERROR;
     }
 
 #ifdef _WRS_CONFIG_SMP
     // when cpuAffinity is set to TASK_DEFAULT, the affinity will be assigned by the scheduler
-    if (arguments.m_cpuAffinity != Os::Task::TASK_DEFAULT) {
+    if (arguments.m_cpuAffinity != Os::TaskInterface::TASK_DEFAULT) {
         cpuset_t aff;
 
         CPUSET_ZERO(aff);
@@ -67,22 +70,22 @@ Os::Task::Status VxWorksTask::start(const Arguments& arguments) {
         if (taskCpuAffinitySet(this->m_handle.m_task_descriptor, aff) == ERROR) {
             /* Either CPUs are not enabled or we are in UP mode */
             (void)taskDelete(this->m_handle.m_task_descriptor);
-            return Os::Task::Status::INVALID_AFFINITY;
+            return Os::TaskInterface::Status::INVALID_AFFINITY;
         }
     }
 #endif
 
     // Activate task
     if (taskActivate(this->m_handle.m_task_descriptor) == ERROR) {
-        return Os::Task::Status::UNKNOWN_ERROR;
+        return Os::TaskInterface::Status::UNKNOWN_ERROR;
     }
 
-    return Os::Task::Status::OP_OK;
+    return Os::TaskInterface::Status::OP_OK;
 }
 
-Os::Task::Status VxWorksTask::join() {
+Os::TaskInterface::Status VxWorksTask::join() {
     // There is no task join in taskLib.
-    return Os::Task::Status::JOIN_ERROR;
+    return Os::TaskInterface::Status::JOIN_ERROR;
     ;
 }
 
@@ -90,7 +93,7 @@ TaskHandle* VxWorksTask::getHandle() {
     return &this->m_handle;
 }
 
-void VxWorksTask::suspend(Os::Task::SuspensionType /*suspensionType*/) {
+void VxWorksTask::suspend(Os::TaskInterface::SuspensionType /*suspensionType*/) {
     STATUS status = taskSuspend(this->m_handle.m_task_descriptor);
     FW_ASSERT(status == VXWORKS_OK, static_cast<FwAssertArgType>(status));
 }
@@ -100,10 +103,10 @@ void VxWorksTask::resume() {
     FW_ASSERT(status == OK, static_cast<FwAssertArgType>(status));
 }
 
-Os::Task::Status VxWorksTask::_delay(const Fw::TimeInterval& interval) {
+Os::TaskInterface::Status VxWorksTask::_delay(const Fw::TimeInterval& interval) {
     // Lookup the number of clock ticks for the specified number of usec.
     // Use the ticks to call the task delay function call.
-    Os::Task::Status status = Os::Task::DELAY_ERROR;
+    Os::TaskInterface::Status status = Os::TaskInterface::DELAY_ERROR;
 
     U64 usec = static_cast<U64>(interval.getSeconds()) * 1000000 + interval.getUSeconds();
     // Round up to whole ticks and add 1 since task delays rely on system clock tick interrupts.
@@ -113,7 +116,7 @@ Os::Task::Status VxWorksTask::_delay(const Fw::TimeInterval& interval) {
         static_cast<U32>((usec * sysClkRateGet() + 999999) / 1000000) + 1;
 
     if (taskDelay(ticks) == OK) {
-        status = Os::Task::OP_OK;
+        status = Os::TaskInterface::OP_OK;
     }
 
     return status;

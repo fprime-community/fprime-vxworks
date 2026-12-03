@@ -33,24 +33,26 @@ register_fprime_implementation(
   Os_Console_VxWorks
   SOURCES
     "${CMAKE_CURRENT_LIST_DIR}/ConsoleWait.cpp"
-    "${CMAKE_CURRENT_LIST_DIR}/DefaultConsole.cpp"
   DEPENDS
     Fw_Types
     Os_Console_Shared
   IMPLEMENTS
     Os_Console
+  CONFIGURATION_HEADERS
+    "${CMAKE_CURRENT_LIST_DIR}/selection/ConsoleSelection.hpp"
 )
 
 register_fprime_implementation(
   Os_ConsoleNoWait_VxWorks
   SOURCES
     "${CMAKE_CURRENT_LIST_DIR}/ConsoleNoWait.cpp"
-    "${CMAKE_CURRENT_LIST_DIR}/DefaultConsole.cpp"
   DEPENDS
     Fw_Types
     Os_Console_Shared
   IMPLEMENTS
     Os_Console
+  CONFIGURATION_HEADERS
+    "${CMAKE_CURRENT_LIST_DIR}/selection/ConsoleSelection.hpp"
 )
 
 register_fprime_implementation(
@@ -58,7 +60,6 @@ register_fprime_implementation(
     SOURCES
        "${CMAKE_CURRENT_LIST_DIR}/Mutex.cpp"
        "${CMAKE_CURRENT_LIST_DIR}/ConditionVariable.cpp"
-       "${CMAKE_CURRENT_LIST_DIR}/DefaultMutex.cpp"
     HEADERS
       "${CMAKE_CURRENT_LIST_DIR}/Mutex.hpp"
       "${CMAKE_CURRENT_LIST_DIR}/ConditionVariable.hpp"
@@ -67,26 +68,29 @@ register_fprime_implementation(
         Os_VxWorks_Shared
     IMPLEMENTS
         Os_Mutex
+    CONFIGURATION_HEADERS
+        "${CMAKE_CURRENT_LIST_DIR}/selection/MutexSelection.hpp"
+        "${CMAKE_CURRENT_LIST_DIR}/selection/ConditionVariableSelection.hpp"
 )
 
 register_fprime_implementation(
         Os_Queue_VxWorks
     SOURCES
        "${CMAKE_CURRENT_LIST_DIR}/Queue.cpp"
-       "${CMAKE_CURRENT_LIST_DIR}/DefaultQueue.cpp"
     HEADERS
        "${CMAKE_CURRENT_LIST_DIR}/Queue.hpp"
     DEPENDS
         Fw_Types
     IMPLEMENTS
         Os_Queue
+    CONFIGURATION_HEADERS
+        "${CMAKE_CURRENT_LIST_DIR}/selection/QueueSelection.hpp"
 )
 
 register_fprime_implementation(
         Os_Task_VxWorks
     SOURCES
        "${CMAKE_CURRENT_LIST_DIR}/Task.cpp"
-       "${CMAKE_CURRENT_LIST_DIR}/DefaultTask.cpp"
     HEADERS
        "${CMAKE_CURRENT_LIST_DIR}/Task.hpp"
     DEPENDS
@@ -95,4 +99,6 @@ register_fprime_implementation(
         Os_VxWorks_Shared
     IMPLEMENTS
         Os_Task
+    CONFIGURATION_HEADERS
+        "${CMAKE_CURRENT_LIST_DIR}/selection/TaskSelection.hpp"
 )
