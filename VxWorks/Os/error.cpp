@@ -8,46 +8,46 @@
 namespace Os {
 namespace VxWorks {
 
-Task::Status vxworks_status_to_task_status(int vxworks_status) {
-    Task::Status status = Task::Status::UNKNOWN_ERROR;
+TaskInterface::Status vxworks_status_to_task_status(int vxworks_status) {
+    TaskInterface::Status status = TaskInterface::Status::UNKNOWN_ERROR;
     switch (vxworks_status) {
         case VXWORKS_OK:
-            status = Task::Status::OP_OK;
+            status = TaskInterface::Status::OP_OK;
             break;
         default:
-            status = Task::Status::UNKNOWN_ERROR;
+            status = TaskInterface::Status::UNKNOWN_ERROR;
             break;
     }
     return status;
 }
 
-Mutex::Status vxworks_status_to_mutex_status(int vxworks_status) {
-    Mutex::Status status = Mutex::Status::ERROR_OTHER;
+MutexInterface::Status vxworks_status_to_mutex_status(int vxworks_status) {
+    MutexInterface::Status status = MutexInterface::Status::ERROR_OTHER;
     switch (vxworks_status) {
         case VXWORKS_OK:
-            status = Mutex::Status::OP_OK;
+            status = MutexInterface::Status::OP_OK;
             break;
         default:
-            status = Mutex::Status::ERROR_OTHER;
+            status = MutexInterface::Status::ERROR_OTHER;
             break;
     }
     return status;
 }
 
-ConditionVariable::Status vxworks_status_to_conditional_status(int vxworks_status) {
-    ConditionVariable::Status status = ConditionVariable::Status::ERROR_OTHER;
+ConditionVariableInterface::Status vxworks_status_to_conditional_status(int vxworks_status) {
+    ConditionVariableInterface::Status status = ConditionVariableInterface::Status::ERROR_OTHER;
     switch (vxworks_status) {
         case VXWORKS_OK:
-            status = ConditionVariable::Status::OP_OK;
+            status = ConditionVariableInterface::Status::OP_OK;
             break;
         case S_semLib_INVALID_OPERATION:
-            status = ConditionVariable::Status::ERROR_MUTEX_NOT_HELD;
+            status = ConditionVariableInterface::Status::ERROR_MUTEX_NOT_HELD;
             break;
         case S_condVarLib_INVALID_OPERATION:
-            status = ConditionVariable::Status::ERROR_DIFFERENT_MUTEX;
+            status = ConditionVariableInterface::Status::ERROR_DIFFERENT_MUTEX;
             break;
         default:
-            status = ConditionVariable::Status::ERROR_OTHER;
+            status = ConditionVariableInterface::Status::ERROR_OTHER;
             break;
     }
     return status;

@@ -13,12 +13,11 @@
 
 #include <atomic>
 
-#include <Os/Task.hpp>
+#include <Os/Interfaces/TaskInterface.hpp>
 
 #include <config/FpConfig.hpp>
 #include <Fw/Deprecate.hpp>
 #include <Fw/Types/Serializable.hpp>
-#include <Os/Mutex.hpp>
 #include <Os/TaskString.hpp>
 
 namespace Os {
@@ -56,6 +55,10 @@ class VxWorksTask : public TaskInterface {
 
     //! \brief perform required task start actions
     void onStart() override;
+
+    //! \brief VxWorks tasks are preemptive and need no cooperation
+    //! \return false
+    bool isCooperative() override;
 
     //! \brief start the task
     //!
@@ -114,7 +117,7 @@ class VxWorksTask : public TaskInterface {
         //! \param permissions: whether to expect permissions or not
         //! \return OP_OK on success, or an error
         Status
-        create(const Os::Task::Arguments& arguments, const VxWorksTask::PermissionExpectation permissions);
+        create(const Os::TaskInterface::Arguments& arguments, const VxWorksTask::PermissionExpectation permissions);
 
     VxWorksTaskHandle m_handle;                       //!< VxWorks task tracking
     static std::atomic<bool> s_permissions_reported;  //!< Permission errors have been reported
