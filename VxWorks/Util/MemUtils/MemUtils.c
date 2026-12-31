@@ -12,6 +12,7 @@
 #include <private/memPartLibP.h>
 #include <adrSpaceLib.h>        /* adrSpaceInfoGet(), ADR_SPACE_INFO    */
 #include <memLib.h>             /* memPartInfoGet(), memSysPartId       */
+#include "MemUtils.h"           /* checks declarations against definitions  */
 
 /******************************************************************************
 *
